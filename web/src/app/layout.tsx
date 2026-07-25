@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Sora, Inter } from "next/font/google";
 import "./globals.css";
-import { BottomNav } from "@/components/layout/BottomNav";
+import { Navigation } from "@/components/layout/Navigation";
 import { CartProvider } from "@/components/cart/CartProvider";
 
 const sora = Sora({
@@ -33,10 +33,12 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={`${sora.variable} ${inter.variable}`}>
-      <body className="min-h-screen antialiased">
+      <body className="min-h-screen bg-bg antialiased">
         <CartProvider>
-          <main className="mx-auto max-w-lg pb-24">{children}</main>
-          <BottomNav />
+          <Navigation />
+          <main className="mx-auto max-w-7xl px-4 pb-8 sm:px-6 lg:px-8">
+            {children}
+          </main>
         </CartProvider>
       </body>
     </html>
