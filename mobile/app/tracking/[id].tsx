@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import {
   View,
   Text,
@@ -7,10 +7,12 @@ import {
   TouchableOpacity,
   Image,
   Animated,
+  Platform,
 } from "react-native";
 import { router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { theme } from "@/lib/theme";
+import { platform, icon } from "@/platform";
 
 const steps = [
   { key: "confirmed", label: "Order Confirmed", time: "12:05 PM", done: true },
@@ -61,7 +63,12 @@ function PulseDot() {
   }, []);
 
   return (
-    <Animated.View style={[styles.pulseDot, { opacity: anim, transform: [{ scale: anim }] }]} />
+    <Animated.View
+      style={[
+        styles.pulseDot,
+        { opacity: anim, transform: [{ scale: anim }] },
+      ]}
+    />
   );
 }
 
@@ -71,7 +78,11 @@ export default function TrackingScreen() {
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()}>
-          <Ionicons name="chevron-back" size={24} color={theme.cream} />
+          <Ionicons
+            name={icon("back") as any}
+            size={24}
+            color={theme.cream}
+          />
         </TouchableOpacity>
         <View style={styles.headerInfo}>
           <Text style={styles.headerTitle}>Track Order</Text>
@@ -80,20 +91,48 @@ export default function TrackingScreen() {
         <View style={{ width: 24 }} />
       </View>
 
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scroll}
+      >
         {/* Map placeholder */}
         <View style={styles.map}>
           {/* Road lines */}
-          <View style={[styles.road, { left: "25%", top: 0, height: "100%", width: 1 }]} />
-          <View style={[styles.road, { left: "50%", top: 0, height: "100%", width: 1 }]} />
-          <View style={[styles.road, { left: "75%", top: 0, height: "100%", width: 1 }]} />
-          <View style={[styles.road, { left: 0, top: "33%", height: 1, width: "100%" }]} />
-          <View style={[styles.road, { left: 0, top: "66%", height: 1, width: "100%" }]} />
+          <View
+            style={[
+              styles.road,
+              { left: "25%", top: 0, height: "100%", width: 1 },
+            ]}
+          />
+          <View
+            style={[
+              styles.road,
+              { left: "50%", top: 0, height: "100%", width: 1 },
+            ]}
+          />
+          <View
+            style={[
+              styles.road,
+              { left: "75%", top: 0, height: "100%", width: 1 },
+            ]}
+          />
+          <View
+            style={[
+              styles.road,
+              { left: 0, top: "33%", height: 1, width: "100%" },
+            ]}
+          />
+          <View
+            style={[
+              styles.road,
+              { left: 0, top: "66%", height: 1, width: "100%" },
+            ]}
+          />
 
           {/* Restaurant marker */}
           <View style={[styles.markerWrap, { bottom: 30, left: 30 }]}>
             <View style={styles.restaurantMarker}>
-              <Ionicons name="location" size={14} color="#fff" />
+              <Ionicons name={icon("location", true) as any} size={14} color="#fff" />
             </View>
             <Text style={styles.markerLabel}>Truffle & Thyme</Text>
           </View>
@@ -101,7 +140,7 @@ export default function TrackingScreen() {
           {/* Delivery bike */}
           <View style={[styles.markerWrap, { top: 50, right: 40 }]}>
             <View style={styles.bikeMarker}>
-              <Ionicons name="bicycle" size={14} color="#fff" />
+              <Ionicons name={icon("bicycle") as any} size={14} color="#fff" />
             </View>
             <Text style={styles.markerLabel}>Marcus</Text>
           </View>
@@ -109,7 +148,7 @@ export default function TrackingScreen() {
           {/* Home marker */}
           <View style={[styles.markerWrap, { bottom: 16, right: 16 }]}>
             <View style={styles.homeMarker}>
-              <Ionicons name="location-outline" size={14} color={theme.cream} />
+              <Ionicons name={icon("location") as any} size={14} color={theme.cream} />
             </View>
             <Text style={styles.markerLabel}>You</Text>
           </View>
@@ -122,11 +161,18 @@ export default function TrackingScreen() {
 
         {/* Delivery person */}
         <View style={styles.driverCard}>
-          <Image source={{ uri: deliveryPerson.image }} style={styles.driverImg} />
+          <Image
+            source={{ uri: deliveryPerson.image }}
+            style={styles.driverImg}
+          />
           <View style={styles.driverInfo}>
             <Text style={styles.driverName}>{deliveryPerson.name}</Text>
             <View style={styles.driverMeta}>
-              <Ionicons name="star" size={11} color={theme.chart3} />
+              <Ionicons
+                name={icon("star") as any}
+                size={11}
+                color={theme.chart3}
+              />
               <Text style={styles.driverMetaText}>
                 {deliveryPerson.rating} · {deliveryPerson.vehicle}
               </Text>
@@ -134,17 +180,29 @@ export default function TrackingScreen() {
           </View>
           <View style={styles.driverActions}>
             <TouchableOpacity style={styles.driverBtn}>
-              <Ionicons name="chatbubble-outline" size={18} color={theme.creamAlpha(0.6)} />
+              <Ionicons
+                name={icon("chat") as any}
+                size={18}
+                color={theme.creamAlpha(0.6)}
+              />
             </TouchableOpacity>
             <TouchableOpacity style={[styles.driverBtn, styles.callBtn]}>
-              <Ionicons name="call" size={18} color="#fff" />
+              <Ionicons
+                name={icon("call") as any}
+                size={18}
+                color="#fff"
+              />
             </TouchableOpacity>
           </View>
         </View>
 
         {/* ETA */}
         <View style={styles.eta}>
-          <Ionicons name="time-outline" size={20} color={theme.accentDeep} />
+          <Ionicons
+            name={icon("time") as any}
+            size={20}
+            color={theme.accentDeep}
+          />
           <View style={styles.etaInfo}>
             <Text style={styles.etaTitle}>Arriving in 8-12 min</Text>
             <Text style={styles.etaSub}>Estimated by 12:45 PM</Text>
@@ -174,7 +232,7 @@ export default function TrackingScreen() {
               <View style={styles.timelineIcon}>
                 {step.done ? (
                   <Ionicons
-                    name="checkmark-circle"
+                    name={icon("checkmark") as any}
                     size={22}
                     color={theme.accentDeep}
                   />
@@ -210,7 +268,9 @@ export default function TrackingScreen() {
         <View style={styles.summary}>
           <Text style={styles.summaryTitle}>Order Summary</Text>
           <View style={styles.summaryRow}>
-            <Text style={styles.summaryLabel}>1× Truffle Mushroom Risotto</Text>
+            <Text style={styles.summaryLabel}>
+              1× Truffle Mushroom Risotto
+            </Text>
             <Text style={styles.summaryValue}>$18.99</Text>
           </View>
           <View style={styles.summaryRow}>
@@ -229,7 +289,11 @@ export default function TrackingScreen() {
 
         {/* Rate button */}
         <TouchableOpacity style={styles.rateBtn}>
-          <Ionicons name="star-outline" size={18} color={theme.creamAlpha(0.6)} />
+          <Ionicons
+            name={icon("star") as any}
+            size={18}
+            color={theme.creamAlpha(0.6)}
+          />
           <Text style={styles.rateText}>Rate Your Order</Text>
         </TouchableOpacity>
       </ScrollView>
@@ -243,18 +307,23 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     paddingHorizontal: theme.spacing.lg,
-    paddingTop: 56,
+    paddingTop: platform.headerTopPadding,
     paddingBottom: theme.spacing.md,
     gap: 12,
   },
   headerInfo: { flex: 1 },
-  headerTitle: { fontSize: 18, fontWeight: "800", color: theme.cream },
+  headerTitle: {
+    fontSize: 18,
+    fontWeight: "800",
+    color: theme.cream,
+    fontFamily: platform.headingFont,
+  },
   headerSub: { fontSize: 12, color: theme.creamAlpha(0.5) },
   scroll: { paddingBottom: 100, paddingHorizontal: theme.spacing.lg },
   map: {
     height: 180,
     backgroundColor: theme.chart1,
-    borderRadius: theme.radius.lg,
+    borderRadius: platform.cardRadius,
     marginBottom: theme.spacing.lg,
     position: "relative",
     overflow: "hidden",
@@ -264,17 +333,17 @@ const styles = StyleSheet.create({
   restaurantMarker: {
     backgroundColor: theme.accent,
     padding: 6,
-    borderRadius: 12,
+    borderRadius: Platform.OS === "ios" ? 12 : 6,
   },
   bikeMarker: {
     backgroundColor: theme.chart2,
     padding: 6,
-    borderRadius: 12,
+    borderRadius: Platform.OS === "ios" ? 12 : 6,
   },
   homeMarker: {
     backgroundColor: theme.creamAlpha(0.15),
     padding: 6,
-    borderRadius: 12,
+    borderRadius: Platform.OS === "ios" ? 12 : 6,
   },
   markerLabel: {
     fontSize: 9,
@@ -292,25 +361,36 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: theme.card,
-    borderRadius: theme.radius.lg,
+    borderRadius: platform.cardRadius,
     padding: theme.spacing.md,
     marginBottom: theme.spacing.lg,
+    ...platform.cardShadow,
   },
   driverImg: {
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: Platform.OS === "ios" ? 22 : 8,
     backgroundColor: theme.chart1,
   },
   driverInfo: { flex: 1, marginLeft: theme.spacing.md },
-  driverName: { fontSize: 14, fontWeight: "700", color: theme.cream },
-  driverMeta: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 2 },
+  driverName: {
+    fontSize: 14,
+    fontWeight: "700",
+    color: theme.cream,
+    fontFamily: platform.headingFont,
+  },
+  driverMeta: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    marginTop: 2,
+  },
   driverMetaText: { fontSize: 11, color: theme.creamAlpha(0.5) },
   driverActions: { flexDirection: "row", gap: 8 },
   driverBtn: {
     width: 38,
     height: 38,
-    borderRadius: 19,
+    borderRadius: Platform.OS === "ios" ? 19 : 8,
     backgroundColor: theme.chart1,
     justifyContent: "center",
     alignItems: "center",
@@ -323,12 +403,17 @@ const styles = StyleSheet.create({
     backgroundColor: theme.accentDeep + "15",
     borderWidth: 1,
     borderColor: theme.accentDeep + "25",
-    borderRadius: theme.radius.lg,
+    borderRadius: platform.mdRadius,
     padding: theme.spacing.lg,
     marginBottom: theme.spacing.xl,
   },
   etaInfo: { flex: 1 },
-  etaTitle: { fontSize: 14, fontWeight: "700", color: theme.cream },
+  etaTitle: {
+    fontSize: 14,
+    fontWeight: "700",
+    color: theme.cream,
+    fontFamily: platform.headingFont,
+  },
   etaSub: { fontSize: 12, color: theme.creamAlpha(0.5), marginTop: 1 },
   timeline: { marginBottom: theme.spacing.xl },
   sectionTitle: {
@@ -337,6 +422,7 @@ const styles = StyleSheet.create({
     color: theme.creamAlpha(0.5),
     letterSpacing: 1,
     marginBottom: theme.spacing.lg,
+    fontFamily: platform.bodyFont,
   },
   timelineStep: {
     flexDirection: "row",
@@ -365,19 +451,25 @@ const styles = StyleSheet.create({
     backgroundColor: theme.chart1,
   },
   timelineContent: { flex: 1 },
-  timelineLabel: { fontSize: 14, fontWeight: "600" },
+  timelineLabel: {
+    fontSize: 14,
+    fontWeight: "600",
+    fontFamily: platform.bodyFont,
+  },
   timelineTime: { fontSize: 11, color: theme.creamAlpha(0.4), marginTop: 2 },
   summary: {
     backgroundColor: theme.card,
-    borderRadius: theme.radius.lg,
+    borderRadius: platform.cardRadius,
     padding: theme.spacing.lg,
     marginBottom: theme.spacing.lg,
+    ...platform.cardShadow,
   },
   summaryTitle: {
     fontSize: 14,
     fontWeight: "800",
     color: theme.cream,
     marginBottom: theme.spacing.md,
+    fontFamily: platform.headingFont,
   },
   summaryRow: {
     flexDirection: "row",
@@ -392,8 +484,18 @@ const styles = StyleSheet.create({
     paddingTop: 12,
     marginTop: 4,
   },
-  summaryTotalLabel: { fontSize: 14, fontWeight: "800", color: theme.cream },
-  summaryTotalValue: { fontSize: 14, fontWeight: "800", color: theme.cream },
+  summaryTotalLabel: {
+    fontSize: 14,
+    fontWeight: "800",
+    color: theme.cream,
+    fontFamily: platform.headingFont,
+  },
+  summaryTotalValue: {
+    fontSize: 14,
+    fontWeight: "800",
+    color: theme.cream,
+    fontFamily: platform.headingFont,
+  },
   rateBtn: {
     flexDirection: "row",
     alignItems: "center",
@@ -402,7 +504,7 @@ const styles = StyleSheet.create({
     backgroundColor: theme.card,
     borderWidth: 1,
     borderColor: theme.chart1,
-    borderRadius: theme.radius.lg,
+    borderRadius: platform.mdRadius,
     paddingVertical: 16,
   },
   rateText: {

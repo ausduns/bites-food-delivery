@@ -7,11 +7,13 @@ import {
   TouchableOpacity,
   Image,
   Dimensions,
+  Platform,
 } from "react-native";
 import { useLocalSearchParams, Link, router } from "expo-router";
 import * as Haptics from "expo-haptics";
 import { Ionicons } from "@expo/vector-icons";
 import { theme } from "@/lib/theme";
+import { platform, icon } from "@/platform";
 import { useCartContext } from "@/lib/CartContext";
 import { restaurants, menuItems } from "@/data";
 
@@ -71,7 +73,7 @@ export default function RestaurantScreen() {
           style={styles.backBtn}
           onPress={() => router.back()}
         >
-          <Ionicons name="chevron-back" size={22} color="#fff" />
+          <Ionicons name={icon("back") as any} size={22} color="#fff" />
         </TouchableOpacity>
 
         {/* Info */}
@@ -87,21 +89,37 @@ export default function RestaurantScreen() {
         {/* Stats bar */}
         <View style={styles.heroStats}>
           <View style={styles.heroStat}>
-            <Ionicons name="star" size={13} color={theme.chart3} />
+            <Ionicons
+              name={icon("star") as any}
+              size={13}
+              color={theme.chart3}
+            />
             <Text style={styles.heroStatText}>
               {restaurant.rating} ({restaurant.reviewCount.toLocaleString()})
             </Text>
           </View>
           <View style={styles.heroStat}>
-            <Ionicons name="time-outline" size={13} color="#fff" />
+            <Ionicons
+              name={icon("time") as any}
+              size={13}
+              color="#fff"
+            />
             <Text style={styles.heroStatText}>{restaurant.deliveryTime}</Text>
           </View>
           <View style={styles.heroStat}>
-            <Ionicons name="bicycle" size={13} color="#fff" />
+            <Ionicons
+              name={icon("bicycle") as any}
+              size={13}
+              color="#fff"
+            />
             <Text style={styles.heroStatText}>{restaurant.deliveryFee}</Text>
           </View>
           <TouchableOpacity style={styles.infoBtn}>
-            <Ionicons name="information-circle-outline" size={16} color="#fff" />
+            <Ionicons
+              name={icon("info") as any}
+              size={16}
+              color="#fff"
+            />
           </TouchableOpacity>
         </View>
       </View>
@@ -162,7 +180,11 @@ export default function RestaurantScreen() {
                   onPress={() => handleAdd(item)}
                 >
                   <Ionicons
-                    name={addedIds.has(item.id) ? "checkmark" : "add"}
+                    name={
+                      addedIds.has(item.id)
+                        ? (icon("checkmark") as any)
+                        : (icon("add") as any)
+                    }
                     size={16}
                     color="#fff"
                   />
@@ -182,7 +204,12 @@ export default function RestaurantScreen() {
                 <Text style={styles.cartBarBadgeText}>{cartCount}</Text>
               </View>
               <Text style={styles.cartBarLabel}>View Cart</Text>
-              <Ionicons name="cart" size={20} color="#fff" style={styles.cartBarIcon} />
+              <Ionicons
+                name={icon("cart") as any}
+                size={20}
+                color="#fff"
+                style={styles.cartBarIcon}
+              />
             </TouchableOpacity>
           </Link>
         </View>
@@ -215,18 +242,18 @@ const styles = StyleSheet.create({
   },
   backBtn: {
     position: "absolute",
-    top: 56,
+    top: platform.headerTopPadding,
     left: 16,
     width: 36,
     height: 36,
-    borderRadius: 18,
+    borderRadius: Platform.OS === "ios" ? 18 : 8,
     backgroundColor: "rgba(0,0,0,0.4)",
     justifyContent: "center",
     alignItems: "center",
   },
   heroContent: {
     position: "absolute",
-    top: 56,
+    top: platform.headerTopPadding,
     left: 0,
     right: 0,
     alignItems: "center",
@@ -237,6 +264,7 @@ const styles = StyleSheet.create({
     color: "#fff",
     textShadowColor: "rgba(0,0,0,0.5)",
     textShadowRadius: 8,
+    fontFamily: platform.headingFont,
   },
   heroCuisine: {
     fontSize: 13,
@@ -259,14 +287,14 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(0,0,0,0.5)",
     paddingHorizontal: 10,
     paddingVertical: 6,
-    borderRadius: theme.radius.sm,
+    borderRadius: platform.smRadius,
   },
   heroStatText: { fontSize: 12, color: "#fff" },
   infoBtn: {
     marginLeft: "auto",
     backgroundColor: "rgba(0,0,0,0.5)",
     padding: 8,
-    borderRadius: theme.radius.sm,
+    borderRadius: platform.smRadius,
   },
   catScroll: {
     maxHeight: 48,
@@ -274,32 +302,58 @@ const styles = StyleSheet.create({
     borderBottomColor: theme.chart1,
     backgroundColor: theme.bg,
   },
-  catInner: { paddingHorizontal: theme.spacing.lg, gap: 6, alignItems: "center" },
+  catInner: {
+    paddingHorizontal: theme.spacing.lg,
+    gap: Platform.OS === "ios" ? 4 : 0,
+    alignItems: "center",
+  },
   catPill: {
     paddingHorizontal: 16,
     paddingVertical: 8,
-    borderRadius: theme.radius.pill,
+    borderRadius:
+      Platform.OS === "ios" ? platform.pillRadius : platform.smRadius,
+    marginRight: Platform.OS === "ios" ? 0 : 6,
   },
   catPillActive: { backgroundColor: theme.accentDeep },
-  catText: { fontSize: 13, fontWeight: "500", color: theme.creamAlpha(0.6) },
+  catText: {
+    fontSize: 13,
+    fontWeight: "500",
+    color: theme.creamAlpha(0.6),
+    fontFamily: platform.bodyFont,
+  },
   catTextActive: { color: "#fff" },
   menuScroll: { padding: theme.spacing.lg, paddingBottom: 100, gap: 12 },
   menuItem: {
     flexDirection: "row",
     backgroundColor: theme.card,
-    borderRadius: theme.radius.card,
+    borderRadius: platform.cardRadius,
     padding: theme.spacing.md,
     alignItems: "center",
+    ...platform.cardShadow,
   },
   menuImg: {
     width: 80,
     height: 80,
-    borderRadius: theme.radius.md,
+    borderRadius: platform.mdRadius,
     backgroundColor: theme.chart1,
   },
-  menuInfo: { flex: 1, marginLeft: theme.spacing.md, justifyContent: "center" },
-  menuName: { fontSize: 13, fontWeight: "700", color: theme.cream },
-  menuDesc: { fontSize: 11, color: theme.creamAlpha(0.5), marginTop: 2, lineHeight: 15 },
+  menuInfo: {
+    flex: 1,
+    marginLeft: theme.spacing.md,
+    justifyContent: "center",
+  },
+  menuName: {
+    fontSize: 13,
+    fontWeight: "700",
+    color: theme.cream,
+    fontFamily: platform.headingFont,
+  },
+  menuDesc: {
+    fontSize: 11,
+    color: theme.creamAlpha(0.5),
+    marginTop: 2,
+    lineHeight: 15,
+  },
   menuBottom: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -310,7 +364,7 @@ const styles = StyleSheet.create({
   addBtn: {
     width: 30,
     height: 30,
-    borderRadius: 15,
+    borderRadius: Platform.OS === "ios" ? 15 : 8,
     backgroundColor: theme.accentDeep,
     justifyContent: "center",
     alignItems: "center",
@@ -327,9 +381,20 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: theme.accentDeep,
-    borderRadius: theme.radius.lg,
+    borderRadius: platform.mdRadius,
     paddingVertical: 14,
     paddingHorizontal: theme.spacing.xl,
+    ...Platform.select({
+      ios: {
+        shadowColor: theme.accentDeep,
+        shadowOffset: { width: 0, height: 8 },
+        shadowOpacity: 0.4,
+        shadowRadius: 16,
+      },
+      android: {
+        elevation: 8,
+      },
+    }),
   },
   cartBarBadge: {
     width: 28,
@@ -346,6 +411,7 @@ const styles = StyleSheet.create({
     fontWeight: "800",
     fontSize: 16,
     marginLeft: 12,
+    fontFamily: platform.headingFont,
   },
   cartBarIcon: { marginLeft: "auto" },
 });

@@ -7,11 +7,13 @@ import {
   TouchableOpacity,
   TextInput,
   Image,
+  Platform,
 } from "react-native";
 import { Link } from "expo-router";
 import * as Haptics from "expo-haptics";
 import { Ionicons } from "@expo/vector-icons";
 import { theme } from "@/lib/theme";
+import { platform, icon } from "@/platform";
 import { categories, restaurants } from "@/data";
 
 const recentSearches = [
@@ -47,7 +49,11 @@ export default function SearchScreen() {
             focused && styles.searchBoxFocused,
           ]}
         >
-          <Ionicons name="search" size={18} color={theme.creamAlpha(0.4)} />
+          <Ionicons
+            name={icon("search") as any}
+            size={18}
+            color={theme.creamAlpha(0.4)}
+          />
           <TextInput
             style={styles.input}
             placeholder="Search restaurants, cuisines..."
@@ -60,17 +66,25 @@ export default function SearchScreen() {
           />
           {query.length > 0 && (
             <TouchableOpacity onPress={() => setQuery("")}>
-              <Ionicons name="close" size={16} color={theme.creamAlpha(0.4)} />
+              <Ionicons
+                name={icon("close") as any}
+                size={16}
+                color={theme.creamAlpha(0.4)}
+              />
             </TouchableOpacity>
           )}
         </View>
       </View>
 
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scroll}
+      >
         {query.length > 0 ? (
           <View style={styles.section}>
             <Text style={styles.resultCount}>
-              {results.length} restaurant{results.length !== 1 ? "s" : ""} found
+              {results.length} restaurant{results.length !== 1 ? "s" : ""}{" "}
+              found
             </Text>
             {results.map((r) => (
               <Link
@@ -84,7 +98,11 @@ export default function SearchScreen() {
                   <View style={styles.rowInfo}>
                     <Text style={styles.rowName}>{r.name}</Text>
                     <View style={styles.rowStats}>
-                      <Ionicons name="star" size={11} color={theme.chart3} />
+                      <Ionicons
+                        name={icon("star") as any}
+                        size={11}
+                        color={theme.chart3}
+                      />
                       <Text style={styles.rowStat}>{r.rating}</Text>
                       <Text style={styles.rowStat}>· {r.deliveryTime}</Text>
                       <Text style={styles.rowStat}>· {r.deliveryFee}</Text>
@@ -120,13 +138,13 @@ export default function SearchScreen() {
                   }}
                 >
                   <Ionicons
-                    name="time-outline"
+                    name={icon("time") as any}
                     size={16}
                     color={theme.creamAlpha(0.3)}
                   />
                   <Text style={styles.recentText}>{s}</Text>
                   <Ionicons
-                    name="arrow-up"
+                    name={icon("arrow-up") as any}
                     size={14}
                     color={theme.creamAlpha(0.2)}
                     style={styles.recentArrow}
@@ -165,7 +183,7 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: theme.bg },
   header: {
     paddingHorizontal: theme.spacing.lg,
-    paddingTop: 56,
+    paddingTop: platform.headerTopPadding,
     paddingBottom: theme.spacing.md,
   },
   searchBox: {
@@ -173,26 +191,31 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 10,
     backgroundColor: theme.input,
-    borderRadius: theme.radius.lg,
+    borderRadius: platform.inputRadius,
     paddingHorizontal: theme.spacing.lg,
-    paddingVertical: 12,
+    paddingVertical: Platform.OS === "ios" ? 14 : 10,
     borderWidth: 1,
     borderColor: theme.chart1,
   },
   searchBoxFocused: { borderColor: theme.accentDeep },
   input: {
     flex: 1,
-    fontSize: 14,
+    fontSize: Platform.OS === "ios" ? 17 : 14,
     color: theme.cream,
+    fontFamily: platform.bodyFont,
   },
   scroll: { paddingBottom: 100 },
-  section: { paddingHorizontal: theme.spacing.lg, marginBottom: theme.spacing.xl },
+  section: {
+    paddingHorizontal: theme.spacing.lg,
+    marginBottom: theme.spacing.xl,
+  },
   sectionTitle: {
     fontSize: 12,
     fontWeight: "700",
     color: theme.creamAlpha(0.5),
     letterSpacing: 1,
     marginBottom: theme.spacing.md,
+    fontFamily: platform.bodyFont,
   },
   recentItem: {
     flexDirection: "row",
@@ -200,9 +223,14 @@ const styles = StyleSheet.create({
     gap: 10,
     paddingVertical: 10,
     paddingHorizontal: 8,
-    borderRadius: theme.radius.md,
+    borderRadius: platform.mdRadius,
   },
-  recentText: { fontSize: 14, color: theme.creamAlpha(0.7), flex: 1 },
+  recentText: {
+    fontSize: 14,
+    color: theme.creamAlpha(0.7),
+    flex: 1,
+    fontFamily: platform.bodyFont,
+  },
   recentArrow: { marginLeft: "auto" },
   cuisineGrid: {
     flexDirection: "row",
@@ -216,12 +244,18 @@ const styles = StyleSheet.create({
     backgroundColor: theme.card,
     borderWidth: 1,
     borderColor: theme.chart1,
-    borderRadius: theme.radius.md,
+    borderRadius: platform.mdRadius,
     padding: 14,
     width: "48%",
+    ...platform.cardShadow,
   },
   cuisineIcon: { fontSize: 18 },
-  cuisineName: { fontSize: 13, fontWeight: "500", color: theme.creamAlpha(0.8) },
+  cuisineName: {
+    fontSize: 13,
+    fontWeight: "500",
+    color: theme.creamAlpha(0.8),
+    fontFamily: platform.bodyFont,
+  },
   resultCount: {
     fontSize: 12,
     color: theme.creamAlpha(0.5),
@@ -230,26 +264,41 @@ const styles = StyleSheet.create({
   rowCard: {
     flexDirection: "row",
     backgroundColor: theme.card,
-    borderRadius: theme.radius.card,
+    borderRadius: platform.cardRadius,
     padding: theme.spacing.md,
     marginBottom: theme.spacing.md,
     alignItems: "center",
+    ...platform.cardShadow,
   },
   rowImg: {
     width: 70,
     height: 70,
-    borderRadius: theme.radius.md,
+    borderRadius: platform.mdRadius,
     backgroundColor: theme.chart1,
   },
-  rowInfo: { flex: 1, marginLeft: theme.spacing.md, justifyContent: "center" },
-  rowName: { fontSize: 14, fontWeight: "700", color: theme.cream },
-  rowStats: { flexDirection: "row", alignItems: "center", marginTop: 4, gap: 2 },
+  rowInfo: {
+    flex: 1,
+    marginLeft: theme.spacing.md,
+    justifyContent: "center",
+  },
+  rowName: {
+    fontSize: 14,
+    fontWeight: "700",
+    color: theme.cream,
+    fontFamily: platform.headingFont,
+  },
+  rowStats: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginTop: 4,
+    gap: 2,
+  },
   rowStat: { fontSize: 11, color: theme.creamAlpha(0.5) },
   ratingBadge: {
     backgroundColor: theme.muted,
     paddingHorizontal: 10,
     paddingVertical: 6,
-    borderRadius: theme.radius.sm,
+    borderRadius: platform.smRadius,
   },
   ratingText: { fontSize: 12, fontWeight: "700", color: theme.chart3 },
   empty: { alignItems: "center", paddingTop: 60 },

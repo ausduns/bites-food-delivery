@@ -1,8 +1,16 @@
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Image } from "react-native";
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  Platform,
+} from "react-native";
 import { Link } from "expo-router";
 import * as Haptics from "expo-haptics";
 import { Ionicons } from "@expo/vector-icons";
 import { theme } from "@/lib/theme";
+import { platform, icon } from "@/platform";
 
 const tap = () => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
 
@@ -40,7 +48,10 @@ export default function OrdersScreen() {
         <Text style={styles.headerTitle}>Your Orders</Text>
       </View>
 
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scroll}
+      >
         {/* Active order */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>ACTIVE</Text>
@@ -48,7 +59,9 @@ export default function OrdersScreen() {
             <TouchableOpacity style={styles.activeCard}>
               <View style={styles.activeTop}>
                 <View>
-                  <Text style={styles.activeRestaurant}>Truffle & Thyme</Text>
+                  <Text style={styles.activeRestaurant}>
+                    Truffle & Thyme
+                  </Text>
                   <Text style={styles.activeId}>ORD-8291</Text>
                 </View>
                 <View style={styles.statusPill}>
@@ -64,7 +77,11 @@ export default function OrdersScreen() {
 
               <View style={styles.activeBottom}>
                 <View style={styles.activeInfoRow}>
-                  <Ionicons name="time-outline" size={14} color={theme.accent} />
+                  <Ionicons
+                    name={icon("time") as any}
+                    size={14}
+                    color={theme.accent}
+                  />
                   <Text style={styles.activeInfoText}>
                     Arriving in 8-12 min
                   </Text>
@@ -77,7 +94,9 @@ export default function OrdersScreen() {
                 <Text style={styles.orderItemText}>
                   1× Truffle Mushroom Risotto
                 </Text>
-                <Text style={styles.orderItemText}>2× Burrata & Prosciutto</Text>
+                <Text style={styles.orderItemText}>
+                  2× Burrata & Prosciutto
+                </Text>
               </View>
 
               <View style={styles.orderTotal}>
@@ -103,7 +122,7 @@ export default function OrdersScreen() {
                   </Text>
                 </View>
                 <Ionicons
-                  name="checkmark-circle"
+                  name={icon("checkmark") as any}
                   size={20}
                   color={theme.accent}
                 />
@@ -112,6 +131,12 @@ export default function OrdersScreen() {
               <View style={styles.pastBottom}>
                 <Text style={styles.pastTotal}>{order.total}</Text>
                 <TouchableOpacity style={styles.reorderBtn}>
+                  <Ionicons
+                    name={icon("reorder") as any}
+                    size={14}
+                    color={theme.accent}
+                    style={{ marginRight: 4 }}
+                  />
                   <Text style={styles.reorderText}>Reorder</Text>
                 </TouchableOpacity>
               </View>
@@ -127,10 +152,15 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: theme.bg },
   header: {
     paddingHorizontal: theme.spacing.lg,
-    paddingTop: 56,
+    paddingTop: platform.headerTopPadding,
     paddingBottom: theme.spacing.md,
   },
-  headerTitle: { fontSize: 24, fontWeight: "800", color: theme.cream },
+  headerTitle: {
+    fontSize: platform.useLargeTitles ? platform.headerSize : 24,
+    fontWeight: "800",
+    color: theme.cream,
+    fontFamily: platform.headingFont,
+  },
   scroll: { paddingBottom: 100, paddingHorizontal: theme.spacing.lg },
   section: { marginBottom: theme.spacing.xl },
   sectionTitle: {
@@ -139,20 +169,27 @@ const styles = StyleSheet.create({
     color: theme.creamAlpha(0.5),
     letterSpacing: 1,
     marginBottom: theme.spacing.md,
+    fontFamily: platform.bodyFont,
   },
   activeCard: {
     backgroundColor: theme.card,
-    borderRadius: theme.radius.card,
+    borderRadius: platform.cardRadius,
     padding: theme.spacing.lg,
     borderWidth: 1,
     borderColor: theme.accentDeep + "30",
+    ...platform.cardShadow,
   },
   activeTop: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "flex-start",
   },
-  activeRestaurant: { fontSize: 16, fontWeight: "800", color: theme.cream },
+  activeRestaurant: {
+    fontSize: 16,
+    fontWeight: "800",
+    color: theme.cream,
+    fontFamily: platform.headingFont,
+  },
   activeId: { fontSize: 11, color: theme.creamAlpha(0.4), marginTop: 2 },
   statusPill: {
     flexDirection: "row",
@@ -161,7 +198,7 @@ const styles = StyleSheet.create({
     backgroundColor: theme.accentDeep + "20",
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: theme.radius.pill,
+    borderRadius: platform.pillRadius,
   },
   statusDot: {
     width: 6,
@@ -187,7 +224,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: theme.spacing.md,
   },
-  activeInfoRow: { flexDirection: "row", alignItems: "center", gap: 6 },
+  activeInfoRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+  },
   activeInfoText: { fontSize: 12, color: theme.creamAlpha(0.6) },
   orderItems: {
     borderTopWidth: 1,
@@ -204,20 +245,36 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: theme.chart1,
   },
-  orderTotalLabel: { fontSize: 14, fontWeight: "800", color: theme.cream },
-  orderTotalValue: { fontSize: 14, fontWeight: "800", color: theme.cream },
+  orderTotalLabel: {
+    fontSize: 14,
+    fontWeight: "800",
+    color: theme.cream,
+    fontFamily: platform.headingFont,
+  },
+  orderTotalValue: {
+    fontSize: 14,
+    fontWeight: "800",
+    color: theme.cream,
+    fontFamily: platform.headingFont,
+  },
   pastCard: {
     backgroundColor: theme.card,
-    borderRadius: theme.radius.card,
+    borderRadius: platform.cardRadius,
     padding: theme.spacing.lg,
     marginBottom: theme.spacing.md,
+    ...platform.cardShadow,
   },
   pastTop: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "flex-start",
   },
-  pastRestaurant: { fontSize: 14, fontWeight: "700", color: theme.cream },
+  pastRestaurant: {
+    fontSize: 14,
+    fontWeight: "700",
+    color: theme.cream,
+    fontFamily: platform.headingFont,
+  },
   pastMeta: { fontSize: 11, color: theme.creamAlpha(0.4), marginTop: 2 },
   pastItems: {
     fontSize: 12,
@@ -235,10 +292,12 @@ const styles = StyleSheet.create({
   },
   pastTotal: { fontSize: 14, fontWeight: "700", color: theme.cream },
   reorderBtn: {
+    flexDirection: "row",
+    alignItems: "center",
     backgroundColor: theme.accentDeep + "20",
     paddingHorizontal: 16,
     paddingVertical: 8,
-    borderRadius: theme.radius.pill,
+    borderRadius: platform.pillRadius,
   },
   reorderText: {
     fontSize: 12,

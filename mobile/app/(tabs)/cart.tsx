@@ -1,8 +1,18 @@
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Image, TextInput } from "react-native";
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+  Image,
+  TextInput,
+  Platform,
+} from "react-native";
 import { Link } from "expo-router";
 import * as Haptics from "expo-haptics";
 import { Ionicons } from "@expo/vector-icons";
 import { theme } from "@/lib/theme";
+import { platform, icon } from "@/platform";
 import { useCartContext } from "@/lib/CartContext";
 
 const tap = () => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -22,10 +32,16 @@ export default function CartScreen() {
     return (
       <View style={styles.emptyContainer}>
         <View style={styles.emptyIcon}>
-          <Ionicons name="receipt-outline" size={32} color={theme.creamAlpha(0.3)} />
+          <Ionicons
+            name={icon("receipt") as any}
+            size={32}
+            color={theme.creamAlpha(0.3)}
+          />
         </View>
         <Text style={styles.emptyTitle}>Your cart is empty</Text>
-        <Text style={styles.emptySub}>Add items from a restaurant to get started</Text>
+        <Text style={styles.emptySub}>
+          Add items from a restaurant to get started
+        </Text>
         <Link href="/" onPress={tap} asChild>
           <TouchableOpacity style={styles.browseBtn}>
             <Text style={styles.browseBtnText}>Browse Restaurants</Text>
@@ -42,7 +58,11 @@ export default function CartScreen() {
       {/* Header */}
       <View style={styles.header}>
         <Link href="/" onPress={tap}>
-          <Ionicons name="chevron-back" size={24} color={theme.cream} />
+          <Ionicons
+            name={icon("back") as any}
+            size={24}
+            color={theme.cream}
+          />
         </Link>
         <View style={styles.headerInfo}>
           <Text style={styles.headerTitle}>Your Cart</Text>
@@ -57,16 +77,29 @@ export default function CartScreen() {
         </View>
       </View>
 
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scroll}
+      >
         {/* Delivery info */}
         <View style={styles.deliveryInfo}>
           <View style={styles.deliveryRow}>
-            <Ionicons name="time-outline" size={14} color={theme.accent} />
+            <Ionicons
+              name={icon("time") as any}
+              size={14}
+              color={theme.accent}
+            />
             <Text style={styles.deliveryText}>25-35 min</Text>
           </View>
           <View style={styles.deliveryRow}>
-            <Ionicons name="bicycle" size={14} color={theme.accent} />
-            <Text style={styles.deliveryText}>${deliveryFee.toFixed(2)} delivery</Text>
+            <Ionicons
+              name={icon("bicycle") as any}
+              size={14}
+              color={theme.accent}
+            />
+            <Text style={styles.deliveryText}>
+              ${deliveryFee.toFixed(2)} delivery
+            </Text>
           </View>
         </View>
 
@@ -82,21 +115,33 @@ export default function CartScreen() {
             </View>
             <View style={styles.itemActions}>
               <TouchableOpacity onPress={() => removeItem(item.id)}>
-                <Ionicons name="trash-outline" size={14} color={theme.creamAlpha(0.3)} />
+                <Ionicons
+                  name={icon("trash") as any}
+                  size={14}
+                  color={theme.creamAlpha(0.3)}
+                />
               </TouchableOpacity>
               <View style={styles.qtyRow}>
                 <TouchableOpacity
                   style={styles.qtyBtn}
                   onPress={() => updateQuantity(item.id, item.quantity - 1)}
                 >
-                  <Ionicons name="remove" size={12} color={theme.cream} />
+                  <Ionicons
+                    name={icon("remove") as any}
+                    size={12}
+                    color={theme.cream}
+                  />
                 </TouchableOpacity>
                 <Text style={styles.qtyText}>{item.quantity}</Text>
                 <TouchableOpacity
                   style={styles.qtyBtn}
                   onPress={() => updateQuantity(item.id, item.quantity + 1)}
                 >
-                  <Ionicons name="add" size={12} color={theme.cream} />
+                  <Ionicons
+                    name={icon("add") as any}
+                    size={12}
+                    color={theme.cream}
+                  />
                 </TouchableOpacity>
               </View>
             </View>
@@ -124,7 +169,9 @@ export default function CartScreen() {
           </View>
           <View style={[styles.totalRow, styles.totalFinal]}>
             <Text style={styles.totalLabelBold}>Total</Text>
-            <Text style={styles.totalValueBold}>${total.toFixed(2)}</Text>
+            <Text style={styles.totalValueBold}>
+              ${total.toFixed(2)}
+            </Text>
           </View>
         </View>
       </ScrollView>
@@ -133,7 +180,11 @@ export default function CartScreen() {
       <View style={styles.checkoutWrap}>
         <Link href="/tracking/ORD-8291" asChild>
           <TouchableOpacity style={styles.checkoutBtn} onPress={tap}>
-            <Ionicons name="card" size={20} color="#fff" />
+            <Ionicons
+              name={icon("card") as any}
+              size={20}
+              color="#fff"
+            />
             <Text style={styles.checkoutText}>
               Place Order · ${total.toFixed(2)}
             </Text>
@@ -169,62 +220,94 @@ const styles = StyleSheet.create({
     backgroundColor: theme.accentDeep,
     paddingHorizontal: 28,
     paddingVertical: 12,
-    borderRadius: theme.radius.pill,
+    borderRadius: platform.pillRadius,
   },
   browseBtnText: { color: "#fff", fontWeight: "700", fontSize: 14 },
   header: {
     flexDirection: "row",
     alignItems: "center",
     paddingHorizontal: theme.spacing.lg,
-    paddingTop: 56,
+    paddingTop: platform.headerTopPadding,
     paddingBottom: theme.spacing.md,
     gap: 12,
   },
   headerInfo: { flex: 1 },
-  headerTitle: { fontSize: 18, fontWeight: "800", color: theme.cream },
+  headerTitle: {
+    fontSize: platform.useLargeTitles ? platform.headerSize : 18,
+    fontWeight: "800",
+    color: theme.cream,
+    fontFamily: platform.headingFont,
+  },
   headerSub: { fontSize: 12, color: theme.creamAlpha(0.5) },
   countBadge: {
     backgroundColor: theme.card,
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: theme.radius.pill,
+    borderRadius: platform.pillRadius,
   },
-  countText: { fontSize: 11, color: theme.creamAlpha(0.6), fontWeight: "600" },
+  countText: {
+    fontSize: 11,
+    color: theme.creamAlpha(0.6),
+    fontWeight: "600",
+  },
   scroll: { paddingBottom: 120, paddingHorizontal: theme.spacing.lg },
   deliveryInfo: {
     flexDirection: "row",
     gap: 16,
     backgroundColor: theme.card,
-    borderRadius: theme.radius.md,
+    borderRadius: platform.mdRadius,
     padding: theme.spacing.md,
     marginBottom: theme.spacing.lg,
   },
-  deliveryRow: { flexDirection: "row", alignItems: "center", gap: 6 },
+  deliveryRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+  },
   deliveryText: { fontSize: 12, color: theme.creamAlpha(0.7) },
   itemCard: {
     flexDirection: "row",
     backgroundColor: theme.card,
-    borderRadius: theme.radius.card,
+    borderRadius: platform.cardRadius,
     padding: theme.spacing.md,
     marginBottom: theme.spacing.md,
     alignItems: "center",
+    ...platform.cardShadow,
   },
   itemImg: {
     width: 64,
     height: 64,
-    borderRadius: theme.radius.md,
+    borderRadius: platform.mdRadius,
     backgroundColor: theme.chart1,
   },
-  itemInfo: { flex: 1, marginLeft: theme.spacing.md, justifyContent: "center" },
-  itemName: { fontSize: 13, fontWeight: "700", color: theme.cream },
-  itemPrice: { fontSize: 14, fontWeight: "700", color: theme.accent, marginTop: 2 },
-  itemActions: { alignItems: "flex-end", justifyContent: "space-between", height: 64 },
+  itemInfo: {
+    flex: 1,
+    marginLeft: theme.spacing.md,
+    justifyContent: "center",
+  },
+  itemName: {
+    fontSize: 13,
+    fontWeight: "700",
+    color: theme.cream,
+    fontFamily: platform.headingFont,
+  },
+  itemPrice: {
+    fontSize: 14,
+    fontWeight: "700",
+    color: theme.accent,
+    marginTop: 2,
+  },
+  itemActions: {
+    alignItems: "flex-end",
+    justifyContent: "space-between",
+    height: 64,
+  },
   qtyRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
     backgroundColor: theme.muted,
-    borderRadius: theme.radius.pill,
+    borderRadius: platform.pillRadius,
     paddingHorizontal: 8,
     paddingVertical: 4,
   },
@@ -235,24 +318,32 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
-  qtyText: { fontSize: 13, fontWeight: "700", color: theme.cream, minWidth: 16, textAlign: "center" },
+  qtyText: {
+    fontSize: 13,
+    fontWeight: "700",
+    color: theme.cream,
+    minWidth: 16,
+    textAlign: "center",
+  },
   instructions: {
     backgroundColor: theme.card,
     borderWidth: 1,
     borderColor: theme.chart1,
-    borderRadius: theme.radius.md,
+    borderRadius: platform.mdRadius,
     paddingHorizontal: theme.spacing.lg,
     paddingVertical: 10,
-    fontSize: 13,
+    fontSize: Platform.OS === "ios" ? 15 : 13,
     color: theme.cream,
     marginBottom: theme.spacing.lg,
     minHeight: 60,
+    fontFamily: platform.bodyFont,
   },
   totals: {
     backgroundColor: theme.card,
-    borderRadius: theme.radius.lg,
+    borderRadius: platform.cardRadius,
     padding: theme.spacing.lg,
     marginBottom: theme.spacing.lg,
+    ...platform.cardShadow,
   },
   totalRow: {
     flexDirection: "row",
@@ -267,8 +358,18 @@ const styles = StyleSheet.create({
     paddingTop: 12,
     marginTop: 4,
   },
-  totalLabelBold: { fontSize: 16, fontWeight: "800", color: theme.cream },
-  totalValueBold: { fontSize: 16, fontWeight: "800", color: theme.cream },
+  totalLabelBold: {
+    fontSize: 16,
+    fontWeight: "800",
+    color: theme.cream,
+    fontFamily: platform.headingFont,
+  },
+  totalValueBold: {
+    fontSize: 16,
+    fontWeight: "800",
+    color: theme.cream,
+    fontFamily: platform.headingFont,
+  },
   checkoutWrap: {
     position: "absolute",
     bottom: 16,
@@ -282,7 +383,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 8,
     backgroundColor: theme.accentDeep,
-    borderRadius: theme.radius.lg,
+    borderRadius: platform.mdRadius,
     paddingVertical: 16,
   },
   checkoutText: { fontSize: 16, fontWeight: "800", color: "#fff" },

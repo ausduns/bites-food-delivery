@@ -1,17 +1,18 @@
 import { Tabs } from "expo-router";
-import { StyleSheet, View, Text } from "react-native";
+import { StyleSheet, View, Text, Platform, BlurView } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useCartContext } from "@/lib/CartContext";
 import { theme } from "@/lib/theme";
+import { platform, icon } from "@/platform";
 
 function TabIcon({
-  name,
+  ionicon,
   label,
   color,
   focused,
   badge,
 }: {
-  name: keyof typeof Ionicons.glyphMap;
+  ionicon: string;
   label: string;
   color: string;
   focused: boolean;
@@ -20,7 +21,7 @@ function TabIcon({
   return (
     <View style={styles.tabItem}>
       <View style={styles.iconWrap}>
-        <Ionicons name={name} size={22} color={color} />
+        <Ionicons name={ionicon as any} size={24} color={color} />
         {badge ? (
           <View style={styles.badge}>
             <Text style={styles.badgeText}>{badge}</Text>
@@ -50,6 +51,16 @@ export default function TabLayout() {
         tabBarShowLabel: false,
         tabBarActiveTintColor: theme.accentDeep,
         tabBarInactiveTintColor: theme.creamAlpha(0.4),
+        tabBarBackground:
+          Platform.OS === "ios"
+            ? () => (
+                <BlurView
+                  intensity={80}
+                  tint="dark"
+                  style={StyleSheet.absoluteFill}
+                />
+              )
+            : undefined,
       }}
     >
       <Tabs.Screen
@@ -57,7 +68,7 @@ export default function TabLayout() {
         options={{
           tabBarIcon: ({ color, focused }) => (
             <TabIcon
-              name="compass"
+              ionicon={icon("compass")}
               label="Discover"
               color={color}
               focused={focused}
@@ -70,7 +81,7 @@ export default function TabLayout() {
         options={{
           tabBarIcon: ({ color, focused }) => (
             <TabIcon
-              name="search"
+              ionicon={icon("search")}
               label="Search"
               color={color}
               focused={focused}
@@ -83,7 +94,7 @@ export default function TabLayout() {
         options={{
           tabBarIcon: ({ color, focused }) => (
             <TabIcon
-              name="cart"
+              ionicon={icon("cart")}
               label="Cart"
               color={color}
               focused={focused}
@@ -97,7 +108,7 @@ export default function TabLayout() {
         options={{
           tabBarIcon: ({ color, focused }) => (
             <TabIcon
-              name="location"
+              ionicon={icon("location")}
               label="Orders"
               color={color}
               focused={focused}
@@ -111,11 +122,12 @@ export default function TabLayout() {
 
 const styles = StyleSheet.create({
   tabBar: {
-    backgroundColor: theme.card,
-    borderTopColor: theme.chart1,
-    borderTopWidth: 1,
-    height: 70,
-    paddingBottom: 8,
+    backgroundColor:
+      Platform.OS === "ios" ? "transparent" : theme.card,
+    borderTopColor: Platform.OS === "ios" ? "transparent" : theme.chart1,
+    borderTopWidth: Platform.OS === "ios" ? 0 : 1,
+    height: platform.tabBarHeight,
+    paddingBottom: platform.tabBarPaddingBottom,
     paddingTop: 8,
     position: "absolute",
     bottom: 0,

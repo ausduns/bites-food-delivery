@@ -7,11 +7,13 @@ import {
   TouchableOpacity,
   Image,
   Dimensions,
+  Platform,
 } from "react-native";
 import { Link } from "expo-router";
 import * as Haptics from "expo-haptics";
 import { Ionicons } from "@expo/vector-icons";
 import { theme } from "@/lib/theme";
+import { platform, icon } from "@/platform";
 import { categories, restaurants } from "@/data";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
@@ -31,27 +33,54 @@ export default function DiscoverScreen() {
       {/* Header */}
       <View style={styles.header}>
         <View>
-          <Text style={styles.headerLabel}>Deliver to</Text>
-          <View style={styles.locationRow}>
-            <Ionicons name="location" size={14} color={theme.accentDeep} />
-            <Text style={styles.location}>42 Sunset Blvd</Text>
-            <Ionicons name="chevron-down" size={14} color={theme.creamAlpha(0.4)} />
-          </View>
+          {platform.useLargeTitles ? (
+            <>
+              <Text style={styles.largeTitle}>
+                What are you{" "}
+                <Text style={styles.largeTitleAccent}>craving</Text>?
+              </Text>
+              <Text style={styles.headerLabel}>Deliver to 42 Sunset Blvd</Text>
+            </>
+          ) : (
+            <>
+              <Text style={styles.headerLabel}>Deliver to</Text>
+              <View style={styles.locationRow}>
+                <Ionicons
+                  name={icon("location") as any}
+                  size={14}
+                  color={theme.accentDeep}
+                />
+                <Text style={styles.location}>42 Sunset Blvd</Text>
+                <Ionicons
+                  name={icon("down") as any}
+                  size={14}
+                  color={theme.creamAlpha(0.4)}
+                />
+              </View>
+            </>
+          )}
         </View>
         <Image
-          source={{ uri: "https://images.unsplash.com/photo-1633409361618-c73427e4e206?w=40&h=40&fit=crop&crop=face" }}
+          source={{
+            uri: "https://images.unsplash.com/photo-1633409361618-c73427e4e206?w=40&h=40&fit=crop&crop=face",
+          }}
           style={styles.avatar}
         />
       </View>
 
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
-        {/* Hero */}
-        <View style={styles.heroSection}>
-          <Text style={styles.hero}>
-            What are you{" "}
-            <Text style={styles.heroAccent}>craving</Text> today?
-          </Text>
-        </View>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scroll}
+      >
+        {/* Hero (Android only — iOS uses large title) */}
+        {!platform.useLargeTitles && (
+          <View style={styles.heroSection}>
+            <Text style={styles.hero}>
+              What are you{" "}
+              <Text style={styles.heroAccent}>craving</Text> today?
+            </Text>
+          </View>
+        )}
 
         {/* Category pills */}
         <ScrollView
@@ -71,6 +100,7 @@ export default function DiscoverScreen() {
                 }}
                 style={[
                   styles.pill,
+                  platform.categoryChip,
                   isActive && styles.pillActive,
                 ]}
               >
@@ -105,7 +135,10 @@ export default function DiscoverScreen() {
                   asChild
                 >
                   <TouchableOpacity style={styles.featuredCard}>
-                    <Image source={{ uri: r.image }} style={styles.featuredImg} />
+                    <Image
+                      source={{ uri: r.image }}
+                      style={styles.featuredImg}
+                    />
                     <View style={styles.featuredOverlay} />
                     {r.promotion && (
                       <View style={styles.promoBadge}>
@@ -115,11 +148,23 @@ export default function DiscoverScreen() {
                     <View style={styles.featuredContent}>
                       <Text style={styles.featuredName}>{r.name}</Text>
                       <View style={styles.stats}>
-                        <Ionicons name="star" size={12} color={theme.chart3} />
+                        <Ionicons
+                          name={icon("star") as any}
+                          size={12}
+                          color={theme.chart3}
+                        />
                         <Text style={styles.statText}>{r.rating}</Text>
-                        <Ionicons name="time-outline" size={12} color={theme.creamAlpha(0.6)} />
+                        <Ionicons
+                          name={icon("time") as any}
+                          size={12}
+                          color={theme.creamAlpha(0.6)}
+                        />
                         <Text style={styles.statText}>{r.deliveryTime}</Text>
-                        <Ionicons name="bicycle" size={12} color={theme.creamAlpha(0.6)} />
+                        <Ionicons
+                          name={icon("bicycle") as any}
+                          size={12}
+                          color={theme.creamAlpha(0.6)}
+                        />
                         <Text style={styles.statText}>{r.deliveryFee}</Text>
                       </View>
                     </View>
@@ -139,13 +184,22 @@ export default function DiscoverScreen() {
             <Text style={styles.sectionCount}>{nearby.length} places</Text>
           </View>
           {nearby.map((r) => (
-            <Link key={r.id} href={`/restaurant/${r.id}`} onPress={tap} asChild>
+            <Link
+              key={r.id}
+              href={`/restaurant/${r.id}`}
+              onPress={tap}
+              asChild
+            >
               <TouchableOpacity style={styles.rowCard}>
                 <Image source={{ uri: r.image }} style={styles.rowImg} />
                 <View style={styles.rowInfo}>
                   <Text style={styles.rowName}>{r.name}</Text>
                   <View style={styles.rowStats}>
-                    <Ionicons name="star" size={11} color={theme.chart3} />
+                    <Ionicons
+                      name={icon("star") as any}
+                      size={11}
+                      color={theme.chart3}
+                    />
                     <Text style={styles.rowStat}>{r.rating}</Text>
                     <Text style={styles.rowStat}>· {r.deliveryTime}</Text>
                     <Text style={styles.rowStat}>· {r.deliveryFee}</Text>
@@ -174,11 +228,20 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: "row",
     justifyContent: "space-between",
-    alignItems: "center",
+    alignItems: platform.useLargeTitles ? "flex-start" : "center",
     paddingHorizontal: theme.spacing.lg,
-    paddingTop: 56,
+    paddingTop: platform.headerTopPadding,
     paddingBottom: theme.spacing.md,
   },
+  // iOS large title
+  largeTitle: {
+    fontSize: platform.headerSize,
+    fontWeight: "800",
+    color: theme.cream,
+    letterSpacing: -0.5,
+  },
+  largeTitleAccent: { color: theme.accentDeep },
+  // Android standard header
   headerLabel: { fontSize: 11, color: theme.creamAlpha(0.5) },
   locationRow: {
     flexDirection: "row",
@@ -186,7 +249,12 @@ const styles = StyleSheet.create({
     gap: 4,
     marginTop: 2,
   },
-  location: { fontSize: 15, fontWeight: "600", color: theme.cream },
+  location: {
+    fontSize: 15,
+    fontWeight: "600",
+    color: theme.cream,
+    fontFamily: platform.bodyFont,
+  },
   avatar: {
     width: 36,
     height: 36,
@@ -194,8 +262,16 @@ const styles = StyleSheet.create({
     backgroundColor: theme.chart1,
   },
   scroll: { paddingBottom: 100 },
-  heroSection: { paddingHorizontal: theme.spacing.lg, marginBottom: theme.spacing.lg },
-  hero: { fontSize: 26, fontWeight: "800", color: theme.cream, letterSpacing: -0.5 },
+  heroSection: {
+    paddingHorizontal: theme.spacing.lg,
+    marginBottom: theme.spacing.lg,
+  },
+  hero: {
+    fontSize: 26,
+    fontWeight: "800",
+    color: theme.cream,
+    letterSpacing: -0.5,
+  },
   heroAccent: { color: theme.accentDeep },
   pillsScroll: { marginBottom: theme.spacing.xl },
   pillsInner: { paddingHorizontal: theme.spacing.lg, gap: 8 },
@@ -203,9 +279,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: theme.radius.pill,
     backgroundColor: theme.card,
     borderWidth: 1,
     borderColor: theme.chart1,
@@ -215,7 +288,12 @@ const styles = StyleSheet.create({
     borderColor: theme.accentDeep,
   },
   pillIcon: { fontSize: 15 },
-  pillText: { fontSize: 13, fontWeight: "500", color: theme.creamAlpha(0.7) },
+  pillText: {
+    fontSize: 13,
+    fontWeight: "500",
+    color: theme.creamAlpha(0.7),
+    fontFamily: platform.bodyFont,
+  },
   pillTextActive: { color: "#fff" },
   section: { marginBottom: theme.spacing.xl },
   sectionHeader: {
@@ -226,21 +304,25 @@ const styles = StyleSheet.create({
     marginBottom: theme.spacing.md,
   },
   sectionTitle: {
-    fontSize: 18,
-    fontWeight: "800",
+    fontSize: platform.useLargeTitles ? 22 : 18,
+    fontWeight: platform.sectionWeight as any,
     color: theme.cream,
     paddingHorizontal: theme.spacing.lg,
     marginBottom: theme.spacing.md,
     letterSpacing: -0.3,
+    fontFamily: platform.headingFont,
   },
   sectionCount: { fontSize: 12, color: theme.creamAlpha(0.5) },
   featuredInner: { paddingHorizontal: theme.spacing.lg, gap: 12 },
   featuredCard: {
     width: SCREEN_WIDTH * 0.65,
     height: 220,
-    borderRadius: theme.radius.card,
+    borderRadius: platform.cardRadius,
     overflow: "hidden",
     backgroundColor: theme.card,
+    ...(Platform.OS === "ios"
+      ? {}
+      : { elevation: 4 }),
   },
   featuredImg: {
     width: "100%",
@@ -258,7 +340,7 @@ const styles = StyleSheet.create({
     backgroundColor: theme.accentDeep,
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: theme.radius.sm,
+    borderRadius: platform.smRadius,
   },
   promoText: { color: "#fff", fontSize: 11, fontWeight: "700" },
   featuredContent: {
@@ -273,26 +355,33 @@ const styles = StyleSheet.create({
     fontWeight: "800",
     color: "#fff",
     marginBottom: 6,
+    fontFamily: platform.headingFont,
   },
   stats: { flexDirection: "row", alignItems: "center", gap: 4 },
   statText: { fontSize: 11, color: theme.creamAlpha(0.8), marginRight: 6 },
   rowCard: {
     flexDirection: "row",
     backgroundColor: theme.card,
-    borderRadius: theme.radius.card,
+    borderRadius: platform.cardRadius,
     padding: theme.spacing.md,
     marginHorizontal: theme.spacing.lg,
     marginBottom: theme.spacing.md,
     alignItems: "center",
+    ...platform.cardShadow,
   },
   rowImg: {
     width: 80,
     height: 80,
-    borderRadius: theme.radius.md,
+    borderRadius: platform.mdRadius,
     backgroundColor: theme.chart1,
   },
   rowInfo: { flex: 1, marginLeft: theme.spacing.md, justifyContent: "center" },
-  rowName: { fontSize: 15, fontWeight: "700", color: theme.cream },
+  rowName: {
+    fontSize: 15,
+    fontWeight: "700",
+    color: theme.cream,
+    fontFamily: platform.headingFont,
+  },
   rowStats: {
     flexDirection: "row",
     alignItems: "center",
@@ -304,7 +393,7 @@ const styles = StyleSheet.create({
     backgroundColor: theme.accentDeep + "20",
     paddingHorizontal: 8,
     paddingVertical: 2,
-    borderRadius: theme.radius.sm,
+    borderRadius: platform.smRadius,
     marginTop: 6,
     alignSelf: "flex-start",
   },
@@ -313,7 +402,7 @@ const styles = StyleSheet.create({
     backgroundColor: theme.muted,
     paddingHorizontal: 10,
     paddingVertical: 6,
-    borderRadius: theme.radius.sm,
+    borderRadius: platform.smRadius,
   },
   ratingText: {
     fontSize: 12,
