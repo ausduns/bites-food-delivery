@@ -1,0 +1,46 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #0f0d0b;
+  --color-card: #1f1814;
+  --color-input: #2b221c;
+  --color-muted: #211c19;
+  --color-accent: #ff8944;
+  --color-accent-deep: #ff5733;
+  --color-chart-1: #302520;
+  --color-chart-2: #fd8b4e;
+  --color-chart-3: #fdc24d;
+  --color-cream: #fef3e0;
+
+  --font-heading: "Sora", sans-serif;
+  --font-body: "Inter", sans-serif;
+
+  --radius-card: 18px;
+  --radius-pill: 9999px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-cream);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Hide scrollbar for category pills */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Bottom sheet overlay */
+.bottom-sheet-overlay {
+  background: linear-gradient(to top, var(--color-bg), transparent);
+}

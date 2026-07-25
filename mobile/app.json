@@ -1,0 +1,27 @@
+{
+  "expo": {
+    "name": "Bites",
+    "slug": "bites-food-delivery",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "splash": {
+      "backgroundColor": "#0f0d0b"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.bites.fooddelivery"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#0f0d0b"
+      },
+      "package": "com.bites.fooddelivery"
+    },
+    "plugins": ["expo-router", "expo-haptics"],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "scheme": "bites"
+  }
+}
